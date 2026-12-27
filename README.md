@@ -23,24 +23,15 @@ python -m venv .venv
 
 ## 三项练习
 
-以下命令在已激活上述虚拟环境的项目根目录执行。
+在项目根目录运行以下命令。练习 1 的第二条命令检查新进程能否读取持久化记录。练习 2 检查两条检索结果的 source 和 type。
 
 ```powershell
-python app/test_chroma_basic.py
-python app/test_chroma_basic.py --check
-python test_rag_full.py
-python test_kb_update.py
+.\.venv\Scripts\python app/test_chroma_basic.py
+.\.venv\Scripts\python app/test_chroma_basic.py --check
+.\.venv\Scripts\python test_rag_full.py
+.\.venv\Scripts\python test_kb_update.py
 ```
 
-1. 第一条命令每次清空 `practice_kb`，写入三条政策，查询“怎么退货？”，删除排名第二的记录。第二条命令在新进程中读取同一数据库，检查保留的两条记录。
-2. `test_rag_full.py` 验证两条检索结果均含 `source=knowledge_base` 和 `type=faq`。Git 初始提交 e6fa7c3 可查看修改前的实现。
-3. 最终版本包含 89 条问答。要重现 87 → 89，请先关闭客服并在独立副本中执行以下命令，使用 Git 历史中的初始 FAQ，再恢复最终版。该测试会重建本地实习库。
+练习 3 的最终版本包含 89 条问答。若需复现 87 → 89，请关闭客服，在独立副本中先删除 `knowledge_base/faq.txt` 末尾的两组标题及问答，运行 `test_kb_update.py`。再从 Git 恢复原文件，重新运行同一脚本，检查两条新问题与旧问题的命中情况。
 
-```powershell
-git restore --source=701e596 -- knowledge_base/faq.txt
-python test_kb_update.py
-git restore --source=HEAD -- knowledge_base/faq.txt
-python test_kb_update.py
-```
-
-`knowledge_base/faq.txt` 中每个章节由 `# 章节名` 标识，每行用竖线分隔问题和答案。同步时通过 `KnowledgeBase.load_from_directory` 读取所有文件并检查格式，随后清空集合并重新写入文档及元数据。检索使用余弦距离，数值越小越相近。
+每行以 `|` 分隔问题和答案，章节标题以 `# ` 开头。同步会重建实习向量库，检索按余弦距离排序，数值越小越相近。
